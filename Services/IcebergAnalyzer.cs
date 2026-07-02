@@ -7,10 +7,9 @@ namespace IcebergOrders.Services;
 
 public sealed class IcebergAnalyzer
 {
-    // Price bucket width as % of price (groups nearby price levels together)
-    private const double BucketPct = 0.0010;   // 0.10%
-    // How close to a structural level counts as "at" it (% of price)
-    private const double StructuralTolerancePct = 0.0015; // 0.15%
+    private const double BucketPct               = 0.0010; // 0.10% — price bucket width
+    private const double StructuralTolerancePct   = 0.0015; // 0.15% — proximity to key level
+    private const double DefaultScoreThreshold    = 3.0;    // out of 10 — fire alert above this
 
     private readonly double _scoreThreshold;
     private readonly ILogger<IcebergAnalyzer> _logger;
@@ -18,7 +17,9 @@ public sealed class IcebergAnalyzer
     public IcebergAnalyzer(IConfiguration config, ILogger<IcebergAnalyzer> logger)
     {
         _logger = logger;
-        _scoreThreshold = double.TryParse(config["ICEBERG_SCORE_THRESHOLD"], out var t) ? t : 3.0;
+        _scoreThreshold = double.TryParse(config["ICEBERG_SCORE_THRESHOLD"], out var t)
+            ? t
+            : DefaultScoreThreshold;
     }
 
     public IcebergSignal? Analyze(
